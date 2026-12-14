@@ -7,7 +7,7 @@ var mqtt = builder.AddMosquitto("mqtt")
 
 // DBはSQLite(Hostのプロセスの中)なので起動しない。DBファイルはappsettingsの既定値(data/homemanager.db)
 // MQTTの接続文字列はConnectionStrings__mqttとして注入される
-builder.AddProject<Projects.HomeManager_Host>("homemanager")
+builder.AddDotnetProject("homemanager", "../HomeManager.Host/HomeManager.Host.csproj")
     .WithReference(mqtt)
     .WithHttpHealthCheck("/health");
 

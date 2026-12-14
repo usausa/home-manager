@@ -78,7 +78,7 @@ HomeManager.slnx
 | もの | 版・備考 |
 |---|---|
 | .NET SDK | 11.0 |
-| Aspire CLI | 13.5 以上（AppHost が `AspireUseCliBundle=true` のため必須） |
+| Aspire CLI | 17.0（AppHost のビルドが CLI の bundle を使うため必須。`Aspire.Hosting.AppHost` と同じ版を入れる） |
 | コンテナの実行環境 | Docker か Podman（Aspire で Mosquitto を動かすときだけ。DB とテストには要らない） |
 
 ### 起動
