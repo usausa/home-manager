@@ -6,7 +6,7 @@ public sealed partial class AccountAccessor
     [ExecuteScalar]
     public partial ValueTask<int> CountAsync(CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<AccountEntity?> QueryByNameAsync(string name, CancellationToken cancellationToken);
 
     [ExecuteScalar]

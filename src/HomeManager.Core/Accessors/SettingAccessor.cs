@@ -3,7 +3,7 @@ namespace HomeManager.Accessors;
 [DataAccessor]
 public sealed partial class SettingAccessor
 {
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<SettingEntity?> QueryByKeyAsync(string key, CancellationToken cancellationToken);
 
     [Execute]
