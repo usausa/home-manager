@@ -24,13 +24,15 @@ public sealed record ServiceCall(
         {
             var kind = value.GetValueKind();
             if ((kind == JsonValueKind.Number) &&
-                Double.TryParse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+                Double.TryParse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) &&
+                Double.IsFinite(number))
             {
                 return number;
             }
 
             if ((kind == JsonValueKind.String) &&
-                Double.TryParse(value.GetValue<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out number))
+                Double.TryParse(value.GetValue<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&
+                Double.IsFinite(number))
             {
                 return number;
             }

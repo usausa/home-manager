@@ -30,6 +30,17 @@ public sealed class ServiceCallTests
         Assert.Throws<ServiceValidationException>(() => call.GetNumber("a"));
     }
 
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    [InlineData("1e500")]
+    public void GetNumberRejectsNonFiniteValues(string input)
+    {
+        var call = Create(new JsonObject { ["a"] = input });
+        Assert.Throws<ServiceValidationException>(() => call.GetNumber("a"));
+    }
+
     [Fact]
     public void GetFlagAndText()
     {
