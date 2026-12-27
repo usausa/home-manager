@@ -7,7 +7,7 @@
 
   // Clauses
   "breakClauseBodies": "always",
-  "breakInsertTables": "always",
+  "breakInsertColumns": "always",
   "breakLimits": "always",
 
   // Joins
