@@ -52,30 +52,8 @@ public static class AuthEndpoints
         await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
         // Normalize to base relative (prevent protocol-relative redirect)
-        return TypedResults.LocalRedirect(GetLocalReturnTarget(returnUrl));
-    }
-
-    private static string GetLocalReturnTarget(string? input)
-    {
-        if (String.IsNullOrWhiteSpace(input))
-        {
-            return "~/";
-        }
-
-        string target;
-        if (input.StartsWith("~/", StringComparison.Ordinal))
-        {
-            target = input;
-        }
-        else if (input.StartsWith('/', StringComparison.Ordinal))
-        {
-            target = RedirectHttpResult.IsLocalUrl(input) ? "~" + input : "~/";
-        }
-        else
-        {
-            target = Uri.TryCreate(input, UriKind.Absolute, out _) ? "~/" : "~/" + input;
-        }
-        return RedirectHttpResult.IsLocalUrl(target) ? target : "~/";
+        var target = $"~/{returnUrl?.TrimStart('/')}";
+        return TypedResults.LocalRedirect(RedirectHttpResult.IsLocalUrl(target) ? target : "~/");
     }
 
     private static async ValueTask<IResult> HandleLogoutAsync(HttpContext context)

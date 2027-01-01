@@ -50,7 +50,7 @@ public sealed class ProfilePageTests : SessionTestBase
         ClickButton(cut, "保存");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("表示名を保存しました。", SnackbarMessages));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("表示名を保存しました。", SnackbarMessages));
         await AccountService.Received(1).UpdateProfileAsync(Arg.Is<AccountProfile>(static x => x.DisplayName == "まち"), Arg.Any<CancellationToken>());
     }
 
@@ -84,7 +84,7 @@ public sealed class ProfilePageTests : SessionTestBase
         ClickButton(cut, "変更");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("パスワードを変えました。", SnackbarMessages));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("パスワードを変えました。", SnackbarMessages));
         await AccountService.Received(1).ChangePasswordAsync("admin", "current-password", NewPassword, Arg.Any<CancellationToken>());
     }
 
@@ -100,7 +100,7 @@ public sealed class ProfilePageTests : SessionTestBase
         ClickButton(cut, "変更");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("パスワードは 8 文字以上で入力してください。", cut.Markup, StringComparison.Ordinal));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("パスワードは 8 文字以上で入力してください。", cut.Markup, StringComparison.Ordinal));
         await AccountService.DidNotReceiveWithAnyArgs().ChangePasswordAsync(default!, default!, default!, Xunit.TestContext.Current.CancellationToken);
     }
 

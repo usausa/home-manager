@@ -9,9 +9,9 @@
     <MudText Typo="Typo.body2" Class="mb-4 mud-text-secondary">サービスを選び、対象とデータ（JSON）を入れて実行します。画面・オートメーション・API から呼ぶのと同じ経路です。</MudText>
 
     <MudSelect T="string" Value="selectedService" ValueChanged="OnServiceChanged" Label="サービス" Variant="Variant.Outlined">
-        <ListItem Items="services" Context="definition">
+        <ListItem Items="services" Context="service">
             <ItemTemplate>
-                <MudSelectItem Value="definition.FullName">@definition.FullName — @definition.Description</MudSelectItem>
+                <MudSelectItem Value="service.FullName">@service.FullName — @service.Description</MudSelectItem>
             </ItemTemplate>
         </ListItem>
     </MudSelect>

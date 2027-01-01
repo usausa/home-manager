@@ -7,12 +7,12 @@ public sealed partial class PasswordChangeForm
 {
     private MudForm? form;
 
-    private string? confirmPassword;
-
     // 入力された今のパスワードと新しいパスワード
     public string? CurrentPassword { get; private set; }
 
     public string? NewPassword { get; private set; }
+
+    private string? ConfirmPassword { get; set; }
 
     // すべての入力欄を確かめる (正しければtrue)
     public async Task<bool> ValidateAsync()
@@ -31,7 +31,7 @@ public sealed partial class PasswordChangeForm
     {
         CurrentPassword = null;
         NewPassword = null;
-        confirmPassword = null;
+        ConfirmPassword = null;
         if (form is not null)
         {
             await form.ResetValidationAsync();

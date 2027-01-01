@@ -1,5 +1,6 @@
 namespace HomeManager.Services;
 
+using System.Data.Common;
 using System.Text.Json;
 
 using HomeManager.Accessors;
@@ -8,6 +9,8 @@ using HomeManager.Models.Entity;
 
 public sealed class AccountService : IAccountService
 {
+    private readonly ILogger<AccountService> log;
+
     private readonly AccountAccessor accountAccessor;
 
     private readonly IPasswordProvider passwordProvider;
@@ -15,10 +18,12 @@ public sealed class AccountService : IAccountService
     private readonly TimeProvider timeProvider;
 
     public AccountService(
+        ILogger<AccountService> log,
         AccountAccessor accountAccessor,
         IPasswordProvider passwordProvider,
         TimeProvider timeProvider)
     {
+        this.log = log;
         this.accountAccessor = accountAccessor;
         this.passwordProvider = passwordProvider;
         this.timeProvider = timeProvider;
@@ -47,9 +52,16 @@ public sealed class AccountService : IAccountService
         {
             return null;
         }
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        await accountAccessor.UpdateLastLoginAsync(account.Id, now, cancellationToken);
-        account.LastLoginAt = now;
+
+        try
+        {
+            await accountAccessor.UpdateLastLoginAsync(account.Id, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+        }
+        catch (DbException ex)
+        {
+            log.WarnLastLoginUpdateFailed(account.Name, ex);
+        }
+
         return account;
     }
 

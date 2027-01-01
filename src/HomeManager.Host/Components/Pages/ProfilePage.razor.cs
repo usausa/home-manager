@@ -74,15 +74,15 @@ public sealed partial class ProfilePage
         await SaveProfileAsync(Session.Profile with { DisplayName = displayName?.Trim() ?? string.Empty }, "表示名を保存しました。");
     }
 
-    private async Task OnThemeChangedAsync(string value)
+    private Task OnThemeChangedAsync(string value)
     {
         if (Session.Profile is null)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         theme = value;
-        await SaveProfileAsync(Session.Profile with { Preferences = Session.Profile.Preferences with { Theme = value } }, "テーマを変えました。");
+        return SaveProfileAsync(Session.Profile with { Preferences = Session.Profile.Preferences with { Theme = value } }, "テーマを変えました。");
     }
 
     // 保存したプロフィールを読み直してほかの部品 (上部バー・テーマ) に知らせる

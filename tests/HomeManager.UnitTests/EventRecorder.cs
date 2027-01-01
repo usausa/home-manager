@@ -10,7 +10,7 @@ using HomeManager.Services;
 public sealed class EventRecorder<TEvent> : IDisposable
     where TEvent : IHomeEvent
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+    private const int TimeoutSeconds = 5;
 
     private readonly Channel<TEvent> channel = Channel.CreateUnbounded<TEvent>();
 
@@ -18,7 +18,7 @@ public sealed class EventRecorder<TEvent> : IDisposable
 
     public EventRecorder(IEventBus bus, Func<TEvent, bool>? filter = null)
     {
-        subscription = bus.Subscribe<TEvent>(
+        subscription = bus.Subscribe(
             (x, _) =>
             {
                 channel.Writer.TryWrite(x);
@@ -31,7 +31,7 @@ public sealed class EventRecorder<TEvent> : IDisposable
 
     public async Task<TEvent> NextAsync()
     {
-        using var cts = new CancellationTokenSource(Timeout);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(TimeoutSeconds));
         return await channel.Reader.ReadAsync(cts.Token);
     }
 

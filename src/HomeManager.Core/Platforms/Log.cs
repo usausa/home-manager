@@ -17,4 +17,7 @@ internal static partial class Log
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Service not supported for domain. service=[{domain}.{service}], entityDomain=[{entityDomain}]")]
     public static partial void WarnServiceNotSupported(this ILogger logger, string domain, string service, string entityDomain);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Service failed. service=[{domain}.{service}], target=[{target}]")]
+    public static partial void WarnServiceFailed(this ILogger logger, string domain, string service, string target, Exception exception);
 }

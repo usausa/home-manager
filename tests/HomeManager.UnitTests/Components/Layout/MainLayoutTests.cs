@@ -71,14 +71,14 @@ public sealed class MainLayoutTests : SessionTestBase
         SignIn(CreateProfile());
         var cut = Render<MainLayout>(parameters => parameters.Add(static x => x.Body, Body));
         var provider = cut.FindComponent<MudThemeProvider>();
-        cut.WaitForAssertion(() => Assert.True(provider.Instance.GetState(static x => x.IsDarkMode)));
+        await cut.WaitForAssertionAsync(() => Assert.True(provider.Instance.GetState(static x => x.IsDarkMode)));
 
         // Act
         await cut.InvokeAsync(() => provider.Instance.SystemDarkModeChangedAsync(false));
 
         // Assert
         Assert.True(provider.Instance.GetState(static x => x.ObserveSystemDarkModeChange));
-        cut.WaitForAssertion(() => Assert.False(provider.Instance.GetState(static x => x.IsDarkMode)));
+        await cut.WaitForAssertionAsync(() => Assert.False(provider.Instance.GetState(static x => x.IsDarkMode)));
     }
 
     [Fact]

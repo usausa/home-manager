@@ -1,26 +1,25 @@
 namespace HomeManager.Services;
 
+using System.Collections.Immutable;
 using System.Threading.Channels;
 
 public sealed class EventBus : IEventBus
 {
-    private readonly Lock sync = new();
-
     private readonly ILogger<EventBus> log;
 
-    private ISubscriber[] subscribers = [];
+    private ImmutableArray<ISubscriber> subscribers = [];
 
     public EventBus(ILogger<EventBus> log)
     {
         this.log = log;
     }
 
-    public int SubscriberCount => Volatile.Read(ref subscribers).Length;
+    public int SubscriberCount => subscribers.Length;
 
     // 書き込みはTryWriteだけなので待たない。発行の順序は購読者ごとに保たれる
     public void Publish(IHomeEvent value)
     {
-        foreach (var subscriber in Volatile.Read(ref subscribers))
+        foreach (var subscriber in subscribers)
         {
             subscriber.Post(value);
         }
@@ -33,22 +32,13 @@ public sealed class EventBus : IEventBus
         where TEvent : IHomeEvent
     {
         var subscriber = new Subscriber<TEvent>(this, handler, filter, options?.Capacity);
-        lock (sync)
-        {
-            Volatile.Write(ref subscribers, [.. subscribers, subscriber]);
-        }
-
+        ImmutableInterlocked.Update(ref subscribers, static (current, added) => current.Add(added), subscriber);
         subscriber.Start();
         return subscriber;
     }
 
-    private void Unsubscribe(ISubscriber subscriber)
-    {
-        lock (sync)
-        {
-            Volatile.Write(ref subscribers, [.. subscribers.Where(x => !ReferenceEquals(x, subscriber))]);
-        }
-    }
+    private void Unsubscribe(ISubscriber subscriber) =>
+        ImmutableInterlocked.Update(ref subscribers, static (current, removed) => current.Remove(removed), subscriber);
 
     private interface ISubscriber
     {

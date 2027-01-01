@@ -34,7 +34,7 @@ public sealed class StateToolPageTests : MudBlazorTestBase
         ClickButton(cut, "設定");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Equal("12.5", runtime.States.GetState("sensor.test")?.State));
+        await cut.WaitForAssertionAsync(() => Assert.Equal("12.5", runtime.States.GetState("sensor.test")?.State));
         Assert.Equal("admin", runtime.States.GetState("sensor.test")?.Context.UserId);
     }
 
@@ -51,7 +51,7 @@ public sealed class StateToolPageTests : MudBlazorTestBase
         ClickButton(cut, "設定");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("状態は 255 文字以内で入力してください。", Services.GetRequiredService<ISnackbar>().ShownSnackbars.Select(static x => x.Message)));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("状態は 255 文字以内で入力してください。", Services.GetRequiredService<ISnackbar>().ShownSnackbars.Select(static x => x.Message)));
         Assert.Null(runtime.States.GetState("sensor.test"));
     }
 

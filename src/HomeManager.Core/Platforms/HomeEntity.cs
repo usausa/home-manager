@@ -10,6 +10,8 @@ public abstract class HomeEntity
 
     private DateTimeOffset contextSetAt;
 
+    private long writeOrder;
+
     private protected HomeEntity()
     {
     }
@@ -49,12 +51,16 @@ public abstract class HomeEntity
 
     internal EntityManager? Manager { get; set; }
 
+    internal long WrittenOrder { get; set; }
+
     //--------------------------------------------------------------------------------
     // State
     //--------------------------------------------------------------------------------
 
     // 状態を書く (HA の async_write_ha_state)。追加前・削除後は何もしない
     protected void WriteState() => Manager?.WriteState(this);
+
+    internal long NextWriteOrder() => Interlocked.Increment(ref writeOrder);
 
     // ドメインの基底が決める属性 (HA の capability_attributes。利用不可でも書く)
     private protected virtual void CollectCapabilityAttributes(Dictionary<string, object?> attributes)

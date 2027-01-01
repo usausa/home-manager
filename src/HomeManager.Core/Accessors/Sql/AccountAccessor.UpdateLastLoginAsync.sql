@@ -1,1 +1,6 @@
-UPDATE Account SET LastLoginAt = /*@ lastLoginAt */'' WHERE Id = /*@ id */0
+UPDATE
+    Account
+SET
+    LastLoginAt = /*@ lastLoginAt */''
+WHERE
+    Id = /*@ id */0

@@ -71,7 +71,7 @@ public sealed class ServiceRegistry : IServiceRegistry
         }
     }
 
-    public async ValueTask<object?> CallAsync(
+    public ValueTask<object?> CallAsync(
         string domain,
         string service,
         JsonObject? data,
@@ -93,7 +93,7 @@ public sealed class ServiceRegistry : IServiceRegistry
         bus.Publish(new ServiceCalledEvent(domain, service, data, target, context, timeProvider.GetUtcNow()));
 
         var call = new ServiceCall(domain, service, data ?? new JsonObject(), target ?? ServiceTarget.Empty, context);
-        return await registration.Handler(call, cancel);
+        return registration.Handler(call, cancel);
     }
 
     private sealed record Registration(ServiceDefinition Definition, Func<ServiceCall, CancellationToken, ValueTask<object?>> Handler);

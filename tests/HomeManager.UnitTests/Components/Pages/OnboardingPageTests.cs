@@ -38,14 +38,14 @@ public sealed class OnboardingPageTests : SessionTestBase
         ClickButton(cut, "変更して次へ");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("家の情報", cut.Find("h6").TextContent, StringComparison.Ordinal));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("家の情報", cut.Find("h6").TextContent, StringComparison.Ordinal));
         Assert.Equal(3, cut.FindAll(".mud-chip").Count);
 
         // Act (家の情報)
         ClickButton(cut, "保存して次へ");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("準備ができました", cut.Markup, StringComparison.Ordinal));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("準備ができました", cut.Markup, StringComparison.Ordinal));
         await CoreConfig.Received(1).UpdateAsync(Arg.Is<CoreConfig>(static x => x.Name == "我が家" && x.Version == 1), Arg.Is<EventContext>(static x => x.UserId == "admin"), Arg.Any<CancellationToken>());
         await Onboarding.Received(1).CompleteAsync(OnboardingSteps.CoreConfig, Arg.Any<CancellationToken>());
 
@@ -85,7 +85,7 @@ public sealed class OnboardingPageTests : SessionTestBase
         ClickButton(cut, "変更して次へ");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("新しいパスワードと同じものを入力してください。", cut.Markup, StringComparison.Ordinal));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("新しいパスワードと同じものを入力してください。", cut.Markup, StringComparison.Ordinal));
         await AccountService.DidNotReceiveWithAnyArgs().ChangePasswordAsync(default!, default!, default!, Xunit.TestContext.Current.CancellationToken);
     }
 

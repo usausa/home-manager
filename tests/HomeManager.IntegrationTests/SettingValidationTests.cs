@@ -1,6 +1,5 @@
 namespace HomeManager;
 
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
 
 public sealed class SettingValidationTests

@@ -9,11 +9,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
-public sealed class AuthenticationReviewTests : IClassFixture<TestApplicationFactory>
+public sealed class AuthenticationTests : IClassFixture<TestApplicationFactory>
 {
     private readonly TestApplicationFactory factory;
 
-    public AuthenticationReviewTests(TestApplicationFactory factory)
+    public AuthenticationTests(TestApplicationFactory factory)
     {
         this.factory = factory;
     }
@@ -32,10 +32,10 @@ public sealed class AuthenticationReviewTests : IClassFixture<TestApplicationFac
     [Fact]
     public async Task ProductionLoginIssuesASecureHttpOnlyCookie()
     {
-        using var production = factory.WithWebHostBuilder(static builder => builder.UseEnvironment("Production"));
+        await using var production = factory.WithWebHostBuilder(static builder => builder.UseEnvironment("Production"));
         using var client = production.CreateClient(new WebApplicationFactoryClientOptions
         {
-            AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost")
+            AllowAutoRedirect = false, BaseAddress = new Uri("http://localhost")
         });
         using var result = await LoginAsync(client, "admin", "admin").ConfigureAwait(true);
         Assert.Equal(HttpStatusCode.Redirect, result.StatusCode);
@@ -49,7 +49,7 @@ public sealed class AuthenticationReviewTests : IClassFixture<TestApplicationFac
     public async Task NonAdministratorCannotOpenDeveloperTools()
     {
         var cancel = TestContext.Current.CancellationToken;
-        var name = "review-" + Guid.NewGuid().ToString("N");
+        var name = "test-" + Guid.NewGuid().ToString("N");
         var accessor = factory.Services.GetRequiredService<AccountAccessor>();
         var passwords = factory.Services.GetRequiredService<IPasswordProvider>();
         await accessor.InsertAsync(name, name, passwords.Generate("password-1234"), "User", false, DateTime.UtcNow, cancel);

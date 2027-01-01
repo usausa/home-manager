@@ -12,10 +12,10 @@ public abstract class ButtonEntity : HomeEntity
     public abstract ValueTask PressAsync(CancellationToken cancel);
 
     // 押した時刻を先に書いてから押す (HA の _async_press_action)
-    internal async ValueTask HandlePressAsync(DateTimeOffset now, CancellationToken cancel)
+    internal ValueTask HandlePressAsync(DateTimeOffset now, CancellationToken cancel)
     {
         lastPressed = now;
         WriteState();
-        await PressAsync(cancel);
+        return PressAsync(cancel);
     }
 }

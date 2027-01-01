@@ -54,7 +54,7 @@ public sealed class PlatformServicesTests
         runtime.Entities.AddEntities("demo", [new DemoLight("ceiling", "天井照明", true, false, 255)]);
 
         // Act & Assert
-        await Assert.ThrowsAsync<ServiceValidationException>(async () => await CallAsync(runtime, Domains.Light, PlatformServices.TurnOn, "light.ceiling", new JsonObject { ["brightness_pct"] = 120 }));
+        await Assert.ThrowsAsync<ServiceValidationException>(() => CallAsync(runtime, Domains.Light, PlatformServices.TurnOn, "light.ceiling", new JsonObject { ["brightness_pct"] = 120 }));
     }
 
     [Fact]
@@ -73,6 +73,21 @@ public sealed class PlatformServicesTests
     }
 
     [Fact]
+    public async Task HomeManagerTurnOnContinuesAfterADomainFails()
+    {
+        // Arrange
+        var runtime = new TestRuntime();
+        runtime.Entities.AddEntities("demo", [new FailingSwitch(), new DemoLight("ceiling", "天井照明", true, false, 255)]);
+
+        // Act
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await runtime.Services.CallAsync(
+            Domains.HomeManager, PlatformServices.TurnOn, null, ServiceTarget.Of("switch.failing", "light.ceiling"), EventContext.Create(), TestContext.Current.CancellationToken));
+
+        // Assert
+        Assert.Equal(StateValues.On, runtime.States.GetState("light.ceiling")?.State);
+    }
+
+    [Fact]
     public async Task NumberSetValueChecksRange()
     {
         // Arrange
@@ -85,7 +100,7 @@ public sealed class PlatformServicesTests
         // Assert
         Assert.Equal("45", runtime.States.GetState("number.volume")?.State);
         Assert.Equal(100d, runtime.States.GetState("number.volume")?.GetAttribute(AttributeNames.Max));
-        await Assert.ThrowsAsync<ServiceValidationException>(async () => await CallAsync(runtime, Domains.Number, PlatformServices.SetValue, "number.volume", new JsonObject { ["value"] = 101 }));
+        await Assert.ThrowsAsync<ServiceValidationException>(() => CallAsync(runtime, Domains.Number, PlatformServices.SetValue, "number.volume", new JsonObject { ["value"] = 101 }));
     }
 
     [Fact]
@@ -109,7 +124,7 @@ public sealed class PlatformServicesTests
         Assert.Equal("弱", cycled);
         Assert.Equal("弱", notCycled);
         Assert.Equal("中", runtime.States.GetState("select.speed")?.State);
-        await Assert.ThrowsAsync<ServiceValidationException>(async () => await CallAsync(runtime, Domains.Select, PlatformServices.SelectOption, "select.speed", new JsonObject { ["option"] = "最強" }));
+        await Assert.ThrowsAsync<ServiceValidationException>(() => CallAsync(runtime, Domains.Select, PlatformServices.SelectOption, "select.speed", new JsonObject { ["option"] = "最強" }));
     }
 
     [Fact]
@@ -150,4 +165,15 @@ public sealed class PlatformServicesTests
 
     private static async Task CallAsync(TestRuntime runtime, string domain, string service, string entityId, JsonObject? data = null, string? user = null) =>
         await runtime.Services.CallAsync(domain, service, data, ServiceTarget.Of(entityId), EventContext.Create(user), TestContext.Current.CancellationToken);
+
+    private sealed class FailingSwitch : SwitchEntity
+    {
+        public override string SuggestedObjectId => "failing";
+
+        public override bool? IsOn => false;
+
+        public override ValueTask TurnOnAsync(CancellationToken cancel) => ValueTask.FromException(new InvalidOperationException("failed"));
+
+        public override ValueTask TurnOffAsync(CancellationToken cancel) => ValueTask.CompletedTask;
+    }
 }

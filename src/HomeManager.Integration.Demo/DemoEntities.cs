@@ -5,8 +5,6 @@ public sealed class DemoLight : LightEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
     private readonly bool supportsBrightness;
 
     private bool isOn;
@@ -16,7 +14,7 @@ public sealed class DemoLight : LightEntity
     public DemoLight(string objectId, string name, bool supportsBrightness, bool isOn, int? brightness)
     {
         this.objectId = objectId;
-        this.name = name;
+        Name = name;
         this.supportsBrightness = supportsBrightness;
         this.isOn = isOn;
         this.brightness = brightness ?? 255;
@@ -26,7 +24,7 @@ public sealed class DemoLight : LightEntity
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
     public override bool? IsOn => isOn;
 
@@ -60,17 +58,13 @@ public sealed class DemoSwitch : SwitchEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
-    private readonly string? deviceClass;
-
     private bool isOn;
 
     public DemoSwitch(string objectId, string name, string? deviceClass, bool isOn)
     {
         this.objectId = objectId;
-        this.name = name;
-        this.deviceClass = deviceClass;
+        Name = name;
+        DeviceClass = deviceClass;
         this.isOn = isOn;
     }
 
@@ -78,9 +72,9 @@ public sealed class DemoSwitch : SwitchEntity
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
-    public override string? DeviceClass => deviceClass;
+    public override string? DeviceClass { get; }
 
     public override bool? IsOn => isOn;
 
@@ -107,12 +101,6 @@ public sealed class DemoSensor : SensorEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
-    private readonly string deviceClass;
-
-    private readonly string unit;
-
     private readonly DemoWalk? walk;
 
     private double value;
@@ -120,9 +108,9 @@ public sealed class DemoSensor : SensorEntity
     public DemoSensor(string objectId, string name, string deviceClass, string unit, double value, DemoWalk? walk)
     {
         this.objectId = objectId;
-        this.name = name;
-        this.deviceClass = deviceClass;
-        this.unit = unit;
+        Name = name;
+        DeviceClass = deviceClass;
+        NativeUnitOfMeasurement = unit;
         this.value = value;
         this.walk = walk;
     }
@@ -131,11 +119,11 @@ public sealed class DemoSensor : SensorEntity
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
-    public override string DeviceClass => deviceClass;
+    public override string DeviceClass { get; }
 
-    public override string NativeUnitOfMeasurement => unit;
+    public override string NativeUnitOfMeasurement { get; }
 
     public override string StateClass => StateClasses.Measurement;
 
@@ -165,17 +153,13 @@ public sealed class DemoBinarySensor : BinarySensorEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
-    private readonly string deviceClass;
-
     private bool isOn;
 
     public DemoBinarySensor(string objectId, string name, string deviceClass, bool isOn)
     {
         this.objectId = objectId;
-        this.name = name;
-        this.deviceClass = deviceClass;
+        Name = name;
+        DeviceClass = deviceClass;
         this.isOn = isOn;
     }
 
@@ -183,9 +167,9 @@ public sealed class DemoBinarySensor : BinarySensorEntity
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
-    public override string DeviceClass => deviceClass;
+    public override string DeviceClass { get; }
 
     public override bool? IsOn => isOn;
 
@@ -201,14 +185,12 @@ public sealed class DemoButton : ButtonEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
     private readonly ILogger log;
 
     public DemoButton(string objectId, string name, ILogger log)
     {
         this.objectId = objectId;
-        this.name = name;
+        Name = name;
         this.log = log;
     }
 
@@ -216,7 +198,7 @@ public sealed class DemoButton : ButtonEntity
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
     public override ValueTask PressAsync(CancellationToken cancel)
     {
@@ -230,46 +212,36 @@ public sealed class DemoNumber : NumberEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
-    private readonly double min;
-
-    private readonly double max;
-
-    private readonly double step;
-
-    private readonly string? unit;
-
     private double current;
 
     public DemoNumber(string objectId, string name, double value, double min, double max, double step, string? unit)
     {
         this.objectId = objectId;
-        this.name = name;
+        Name = name;
         current = value;
-        this.min = min;
-        this.max = max;
-        this.step = step;
-        this.unit = unit;
+        NativeMinValue = min;
+        NativeMaxValue = max;
+        NativeStep = step;
+        NativeUnitOfMeasurement = unit;
     }
 
     public override string UniqueId => objectId;
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
     public override double? NativeValue => current;
 
-    public override double NativeMinValue => min;
+    public override double NativeMinValue { get; }
 
-    public override double NativeMaxValue => max;
+    public override double NativeMaxValue { get; }
 
-    public override double NativeStep => step;
+    public override double NativeStep { get; }
 
     public override string Mode => NumberModes.Slider;
 
-    public override string? NativeUnitOfMeasurement => unit;
+    public override string? NativeUnitOfMeasurement { get; }
 
     public override ValueTask SetNativeValueAsync(double value, CancellationToken cancel)
     {
@@ -284,8 +256,6 @@ public sealed class DemoSelect : SelectEntity
 {
     private readonly string objectId;
 
-    private readonly string name;
-
     private readonly string[] options;
 
     private string current;
@@ -293,7 +263,7 @@ public sealed class DemoSelect : SelectEntity
     public DemoSelect(string objectId, string name, string[] options, string current)
     {
         this.objectId = objectId;
-        this.name = name;
+        Name = name;
         this.options = options;
         this.current = current;
     }
@@ -302,7 +272,7 @@ public sealed class DemoSelect : SelectEntity
 
     public override string SuggestedObjectId => objectId;
 
-    public override string Name => name;
+    public override string Name { get; }
 
     public override string CurrentOption => current;
 

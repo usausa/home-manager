@@ -81,7 +81,7 @@ public static class JsonFormatter
     }
 
     // 例の文字列をJSONの値にする (数値・真偽値はその型、それ以外は文字列)
-    public static JsonNode? ParseExample(string example)
+    public static JsonNode ParseExample(string example)
     {
         if (Double.TryParse(example, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {

@@ -47,8 +47,8 @@
     - [x] 🧹 消した: パッケージ（`FluentValidation`・`Usa.Smart.Mapper`・`Serilog.Enrichers.Span`・`FeatureManagement`）・`AddMemoryCache`・`RequestHelper`・`DateTimeConverter`・`Extensions.cs`・`PagedResult`・`DialectExtensions`・`Length.Id`・使っていないログ・CSS 3 つ
     - [x] 🧽 そろえた: PostgreSQL 時代のコメント・`AccountAccessor` の `CancellationToken`・`AccountService` の時刻（`TimeProvider` に。起動時の特別なコンテキストも不要に）・`CoreConfigForm` の `required`・パスワード変更の入力欄を部品に（`PasswordChangeForm`）・全体設定の競合の文言を 1 か所に・検索欄の CSS を 1 つに・DB に保存する JSON の書き方を 1 か所に（`StoredJson`）
     - [x] 🧪 足した: 画面を閉じたら購読が外れる・停止しても状態が残る・インテグレーション自身のキャンセルはセットアップの失敗・`object_id` を slug に・長すぎる状態・全体設定の変更で概要を描き直す・読み込みの再試行・壊れた設定の JSON・初期パスワードが空なら起動しない（単体 +7 → 137、結合 +2 → 13）
-    - ➡️ 残す（使う予定）: `MessageBox`（P2 の削除の確認）・`DataWriteStatus` の `NotFound` / `Duplicate`（P2 のレジストリ）・`LastLoginAt`（P5）・API 一覧にあるメソッド・`ConnectionStrings__mqtt`（P2）
-    - ➡️ P2 に回す: エンティティの書き込みの順序（MQTT と画面の操作が重なるとき）・初回セットアップの手順を増やすときの直列化・homemanager のサービスの登録場所を 1 つに・状態の購読の書き方の共通化・詳細ダイアログと開発者ツールのテスト・`DatabaseService` の守りのテスト
+    - ➡️ 残す（使う予定）: `MessageBox`（P2 の削除の確認）・`DataWriteStatus` の `NotFound` / `Duplicate`（P2 のレジストリ）・API 一覧にあるメソッド・`ConnectionStrings__mqtt`（P2）
+    - ➡️ P2 に回す: 初回セットアップの手順を増やすときの直列化・homemanager のサービスの登録場所を 1 つに・状態の購読の書き方の共通化・詳細ダイアログと開発者ツールのテスト・`DatabaseService` の守りのテスト
   - [x] 📝 ドキュメントと実装の突き合わせ: 指摘 39 件 → **37 件を直した**（残した 2 件は日付つきの経緯）。主なもの:
     - PostgreSQL の書き残し（06・05・08・09・docs/README の索引）、06 の配置図に残っていた PG の線
     - README の配置の手順の順番（環境変数のファイルを先に置く・ユーザーを作る・鍵もデータフォルダーに入れる）
@@ -61,7 +61,7 @@
     - [x] 🚩 `FeatureManagement` は登録だけ（機能フラグは P1 で消した）→ 外した
     - [x] 🧩 使っていないコード: `PagedResult`・`DialectExtensions.Match`・`Length.Id` → 消した（`DataWriteStatus.Duplicate` は P2 のレジストリで使うので残した）
     - [x] ❓ `MessageBox`（確認ダイアログ）は未使用。P2 の削除の確認で使う予定 → 残した
-    - [x] 🗓️ `Account.LastLoginAt` は書いていない（P5 のユーザー一覧で使う予定）→ 残した
+    - [x] 🗓️ `Account.LastLoginAt` は書いていない（P5 のユーザー一覧で使う予定）→ ログインのときに書くようにした
     - [x] 🧪 E2E の終了時に `ObjectDisposedException`（止める途中で概要が描き直される）→ 直った（停止で状態を消さないようにした。E2E のログで 0 件）
 - [x] 🧽 整理: 見直しで見つけたものを直した。クリーンビルドで警告 0、単体 137・結合 13・E2E 2 が成功
 - [x] 🧹 古いブランチを消した: `feature/p0-solution`・`feature/p1-core`・`feature/p1-settings`・`feature/p1-sqlite`・`feature/p1-review`（どれも main に取り込み済み。リモートには無い。2026-11-02）
@@ -154,7 +154,7 @@
 
 - [ ] ⚙️ 接続設定（Config Entry）と追加のウィザード（Config Flow）
 - [ ] 🗂️ レジストリ（デバイス・エンティティ・エリア・フロア・ラベル）
-- [ ] 🧹 P1 の見直しで回したもの: エンティティの書き込みの順序（MQTT と画面の操作が重なるとき）・homemanager のサービスの登録場所を 1 つに・状態の購読の書き方の共通化・詳細ダイアログと開発者ツールのテスト・`DatabaseService` の守りのテスト
+- [ ] 🧹 P1 の見直しで回したもの: homemanager のサービスの登録場所を 1 つに・状態の購読の書き方の共通化・詳細ダイアログと開発者ツールのテスト・`DatabaseService` の守りのテスト
 - [ ] 📡 SwitchBot → ワットチェッカー → オムロン → Ping（MQTT は機器があれば）
 - [ ] 📶 Bluetooth 診断
 - [ ] 🏠 概要をエリアごとに並べる

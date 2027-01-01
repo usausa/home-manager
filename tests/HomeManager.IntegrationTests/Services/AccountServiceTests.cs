@@ -4,6 +4,8 @@ using HomeManager.Accessors;
 using HomeManager.Domain;
 using HomeManager.Infrastructure.Security;
 
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 public sealed class AccountServiceTests : IClassFixture<TestApplicationFactory>
@@ -43,7 +45,6 @@ public sealed class AccountServiceTests : IClassFixture<TestApplicationFactory>
         Assert.Null(old);
     }
 
-    // 表示名とテーマは版が合うときだけ保存する (JSONの読み書きも確かめる)
     [Fact]
     public async Task SuccessfulLoginUpdatesLastLoginOnly()
     {
@@ -51,7 +52,7 @@ public sealed class AccountServiceTests : IClassFixture<TestApplicationFactory>
         var accessor = factory.Services.GetRequiredService<AccountAccessor>();
         var passwords = factory.Services.GetRequiredService<IPasswordProvider>();
         var cancel = TestContext.Current.CancellationToken;
-        var name = $"review-login-{Guid.NewGuid():N}";
+        var name = $"test-login-{Guid.NewGuid():N}";
         await accessor.InsertAsync(name, name, passwords.Generate("password-1234"), "User", false, DateTime.UtcNow, cancel);
         Assert.Null(await service.AuthenticateAsync(name, "wrong-password", cancel));
         Assert.Null((await accessor.QueryByNameAsync(name, cancel))?.LastLoginAt);
@@ -59,6 +60,32 @@ public sealed class AccountServiceTests : IClassFixture<TestApplicationFactory>
         Assert.NotNull((await accessor.QueryByNameAsync(name, cancel))?.LastLoginAt);
     }
 
+    [Fact]
+    public async Task LoginSucceedsWhenLastLoginCannotBeUpdated()
+    {
+        var service = factory.Services.GetRequiredService<IAccountService>();
+        var accessor = factory.Services.GetRequiredService<AccountAccessor>();
+        var passwords = factory.Services.GetRequiredService<IPasswordProvider>();
+        var cancel = TestContext.Current.CancellationToken;
+        await accessor.InsertAsync("test-login-failure", "test-login-failure", passwords.Generate("password-1234"), "User", false, DateTime.UtcNow, cancel);
+        await using var connection = new SqliteConnection(factory.Services.GetRequiredService<IConfiguration>().GetConnectionString("Default"));
+        await connection.OpenAsync(cancel);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE TRIGGER TestLastLoginFailure BEFORE UPDATE OF LastLoginAt ON Account WHEN OLD.Name = 'test-login-failure' BEGIN SELECT RAISE(ABORT, 'update failed'); END;";
+        await command.ExecuteNonQueryAsync(cancel);
+        try
+        {
+            Assert.NotNull(await service.AuthenticateAsync("test-login-failure", "password-1234", cancel));
+            Assert.Null((await accessor.QueryByNameAsync("test-login-failure", cancel))?.LastLoginAt);
+        }
+        finally
+        {
+            command.CommandText = "DROP TRIGGER TestLastLoginFailure";
+            await command.ExecuteNonQueryAsync(cancel);
+        }
+    }
+
+    // 表示名とテーマは版が合うときだけ保存する (JSONの読み書きも確かめる)
     [Fact]
     public async Task ProfileUpdateUsesVersion()
     {

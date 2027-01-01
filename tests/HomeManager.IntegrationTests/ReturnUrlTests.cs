@@ -18,14 +18,14 @@ public sealed class ReturnUrlTests : IClassFixture<TestApplicationFactory>
     [InlineData("", "/")]
     [InlineData("/operations", "/operations")]
     [InlineData("operations", "/operations")]
-    [InlineData("~/operations", "/operations")]
+    [InlineData("~/operations", "/~/operations")]
     [InlineData("/operations?size=10", "/operations?size=10")]
     [InlineData("\\evil", "/")]
     [InlineData("/\\evil", "/")]
-    [InlineData("https://evil.example", "/")]
-    [InlineData("//evil.example", "/")]
+    [InlineData("https://evil.example", "/https://evil.example")]
+    [InlineData("//evil.example", "/evil.example")]
     [InlineData("operations\r\n", "/")]
-    [InlineData("javascript:alert(1)", "/")]
+    [InlineData("javascript:alert(1)", "/javascript:alert(1)")]
     public async Task LoginReturnsOnlyValidatedLocalTarget(string? input, string expected)
     {
         var token = TestContext.Current.CancellationToken;

@@ -173,19 +173,23 @@ public sealed class EntityManager
 
     internal void WriteState(HomeEntity entity)
     {
+        // エンティティの値はロックの外で集める
+        var order = entity.NextWriteOrder();
+        var now = timeProvider.GetUtcNow();
+        var available = entity.Available;
+        var state = available ? entity.State ?? StateValues.Unknown : StateValues.Unavailable;
+        var attributes = entity.BuildAttributes(available);
+        var context = entity.GetRecentContext(now) ?? EventContext.Create();
+
         lock (sync)
         {
-            var now = timeProvider.GetUtcNow();
-            var available = entity.Available;
-            var state = available ? entity.State ?? StateValues.Unknown : StateValues.Unavailable;
-            var attributes = entity.BuildAttributes(available);
-            var context = entity.GetRecentContext(now) ?? EventContext.Create();
-            // 外した後に書かれた状態は捨てる
-            if (!entities.TryGetValue(entity.EntityId, out var current) || !ReferenceEquals(current, entity))
+            // 外した後に書かれた状態と、後から始まった書き込みに追い越された状態は捨てる
+            if (!entities.TryGetValue(entity.EntityId, out var current) || !ReferenceEquals(current, entity) || (order < entity.WrittenOrder))
             {
                 return;
             }
 
+            entity.WrittenOrder = order;
             stateMachine.SetState(entity.EntityId, state, attributes, context);
         }
     }
@@ -198,44 +202,33 @@ public sealed class EntityManager
     public async ValueTask CallEntitiesAsync<TEntity>(ServiceCall call, Func<TEntity, CancellationToken, ValueTask> action, CancellationToken cancel)
         where TEntity : HomeEntity
     {
-        var targets = new List<TEntity>();
-        lock (sync)
-        {
-            foreach (var entityId in call.Target.EntityIds)
-            {
-                if (entities.TryGetValue(entityId, out var entity) && (entity is TEntity typed) && entity.Available)
-                {
-                    targets.Add(typed);
-                }
-                else
-                {
-                    log.WarnServiceTargetNotFound(call.Domain, call.Service, entityId);
-                }
-            }
-        }
-
         var now = timeProvider.GetUtcNow();
-        var failures = new List<Exception>();
-        foreach (var entity in targets)
+        var failure = default(Exception);
+        foreach (var entityId in call.Target.EntityIds)
         {
             cancel.ThrowIfCancellationRequested();
+
+            if ((FindEntity(entityId) is not TEntity entity) || !entity.Available)
+            {
+                log.WarnServiceTargetNotFound(call.Domain, call.Service, entityId);
+                continue;
+            }
+
             entity.SetContext(call.Context, now);
             try
             {
                 await action(entity, cancel);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when ((ex is not OperationCanceledException) || !cancel.IsCancellationRequested)
             {
-                failures.Add(ex);
+                log.WarnServiceFailed(call.Domain, call.Service, entity.EntityId, ex);
+                failure ??= ex;
             }
         }
-        if (failures.Count == 1)
+
+        if (failure is not null)
         {
-            ExceptionDispatchInfo.Capture(failures[0]).Throw();
-        }
-        if (failures.Count > 1)
-        {
-            throw new AggregateException("Entity operations failed.", failures);
+            ExceptionDispatchInfo.Throw(failure);
         }
     }
 }

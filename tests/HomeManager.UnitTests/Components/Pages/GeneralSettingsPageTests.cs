@@ -29,7 +29,7 @@ public sealed class GeneralSettingsPageTests : SessionTestBase
         ClickButton(cut, "保存");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("全体設定を保存しました。", SnackbarMessages));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("全体設定を保存しました。", SnackbarMessages));
         await CoreConfig.Received(1).UpdateAsync(Arg.Is<CoreConfig>(static x => x.Name == "別荘" && x.Version == 1), Arg.Is<EventContext>(static x => x.UserId == "admin"), Arg.Any<CancellationToken>());
     }
 
@@ -60,7 +60,7 @@ public sealed class GeneralSettingsPageTests : SessionTestBase
         ClickButton(cut, "保存");
 
         // Assert
-        cut.WaitForAssertion(() => Assert.Contains("家の名前を入力してください。", cut.Markup, StringComparison.Ordinal));
+        await cut.WaitForAssertionAsync(() => Assert.Contains("家の名前を入力してください。", cut.Markup, StringComparison.Ordinal));
         await CoreConfig.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default!, Xunit.TestContext.Current.CancellationToken);
     }
 

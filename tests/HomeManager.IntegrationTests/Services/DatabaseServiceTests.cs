@@ -1,16 +1,14 @@
-namespace HomeManager;
-
-using HomeManager.Services;
+namespace HomeManager.Services;
 
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-public sealed class MigrationReviewTests : IClassFixture<TestApplicationFactory>
+public sealed class DatabaseServiceTests : IClassFixture<TestApplicationFactory>
 {
     private readonly TestApplicationFactory factory;
 
-    public MigrationReviewTests(TestApplicationFactory factory)
+    public DatabaseServiceTests(TestApplicationFactory factory)
     {
         this.factory = factory;
     }
@@ -22,10 +20,10 @@ public sealed class MigrationReviewTests : IClassFixture<TestApplicationFactory>
         var cancel = TestContext.Current.CancellationToken;
         try
         {
-            var first = Path.Combine(directory.FullName, "1001_review.sql");
-            await File.WriteAllTextAsync(Path.Combine(directory.FullName, "1002_review.sql"),
-                "ALTER TABLE ReviewMigration ADD COLUMN Name TEXT;", cancel);
-            await File.WriteAllTextAsync(first, "CREATE TABLE ReviewMigration (Id INTEGER);", cancel);
+            var first = Path.Combine(directory.FullName, "1001_test.sql");
+            await File.WriteAllTextAsync(Path.Combine(directory.FullName, "1002_test.sql"),
+                "ALTER TABLE TestMigration ADD COLUMN Name TEXT;", cancel);
+            await File.WriteAllTextAsync(first, "CREATE TABLE TestMigration (Id INTEGER);", cancel);
             var service = factory.Services.GetRequiredService<DatabaseService>();
 
             await service.MigrateAsync(directory.FullName, cancel);
@@ -35,7 +33,7 @@ public sealed class MigrationReviewTests : IClassFixture<TestApplicationFactory>
             await using var connection = new SqliteConnection(config.GetConnectionString("Default"));
             await connection.OpenAsync(cancel);
             await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ReviewMigration') WHERE name = 'Name';";
+            command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('TestMigration') WHERE name = 'Name';";
             Assert.Equal(1L, await command.ExecuteScalarAsync(cancel));
             await File.AppendAllTextAsync(first, " SELECT 1;", cancel);
             await Assert.ThrowsAsync<InvalidOperationException>(() => service.MigrateAsync(directory.FullName, cancel).AsTask()).ConfigureAwait(true);
@@ -53,15 +51,15 @@ public sealed class MigrationReviewTests : IClassFixture<TestApplicationFactory>
         var cancel = TestContext.Current.CancellationToken;
         try
         {
-            await File.WriteAllTextAsync(Path.Combine(directory.FullName, "2001_review.sql"),
-                "CREATE TABLE ReviewFailedMigration (Id INTEGER); SELECT * FROM ReviewMissingTable;", cancel);
+            await File.WriteAllTextAsync(Path.Combine(directory.FullName, "2001_test.sql"),
+                "CREATE TABLE TestFailedMigration (Id INTEGER); SELECT * FROM TestMissingTable;", cancel);
             var service = factory.Services.GetRequiredService<DatabaseService>();
             await Assert.ThrowsAsync<SqliteException>(() => service.MigrateAsync(directory.FullName, cancel).AsTask()).ConfigureAwait(true);
             var config = factory.Services.GetRequiredService<IConfiguration>();
             await using var connection = new SqliteConnection(config.GetConnectionString("Default"));
             await connection.OpenAsync(cancel);
             await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT COUNT(*) FROM sqlite_schema WHERE name = 'ReviewFailedMigration';";
+            command.CommandText = "SELECT COUNT(*) FROM sqlite_schema WHERE name = 'TestFailedMigration';";
             Assert.Equal(0L, await command.ExecuteScalarAsync(cancel));
         }
         finally
