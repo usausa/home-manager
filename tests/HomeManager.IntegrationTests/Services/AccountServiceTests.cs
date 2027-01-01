@@ -45,6 +45,21 @@ public sealed class AccountServiceTests : IClassFixture<TestApplicationFactory>
 
     // 表示名とテーマは版が合うときだけ保存する (JSONの読み書きも確かめる)
     [Fact]
+    public async Task SuccessfulLoginUpdatesLastLoginOnly()
+    {
+        var service = factory.Services.GetRequiredService<IAccountService>();
+        var accessor = factory.Services.GetRequiredService<AccountAccessor>();
+        var passwords = factory.Services.GetRequiredService<IPasswordProvider>();
+        var cancel = TestContext.Current.CancellationToken;
+        var name = $"review-login-{Guid.NewGuid():N}";
+        await accessor.InsertAsync(name, name, passwords.Generate("password-1234"), "User", false, DateTime.UtcNow, cancel);
+        Assert.Null(await service.AuthenticateAsync(name, "wrong-password", cancel));
+        Assert.Null((await accessor.QueryByNameAsync(name, cancel))?.LastLoginAt);
+        Assert.NotNull(await service.AuthenticateAsync(name, "password-1234", cancel));
+        Assert.NotNull((await accessor.QueryByNameAsync(name, cancel))?.LastLoginAt);
+    }
+
+    [Fact]
     public async Task ProfileUpdateUsesVersion()
     {
         // Arrange

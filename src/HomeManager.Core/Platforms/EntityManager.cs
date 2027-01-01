@@ -1,5 +1,7 @@
 namespace HomeManager.Platforms;
 
+using System.Runtime.ExceptionServices;
+
 // エンティティの管理 (HA の EntityPlatform / EntityComponent)。entity_idを決め、状態をステートマシンに書く
 public sealed class EntityManager
 {
@@ -171,15 +173,13 @@ public sealed class EntityManager
 
     internal void WriteState(HomeEntity entity)
     {
-        // エンティティの値はロックの外で集める
-        var now = timeProvider.GetUtcNow();
-        var available = entity.Available;
-        var state = available ? entity.State ?? StateValues.Unknown : StateValues.Unavailable;
-        var attributes = entity.BuildAttributes(available);
-        var context = entity.GetRecentContext(now) ?? EventContext.Create();
-
         lock (sync)
         {
+            var now = timeProvider.GetUtcNow();
+            var available = entity.Available;
+            var state = available ? entity.State ?? StateValues.Unknown : StateValues.Unavailable;
+            var attributes = entity.BuildAttributes(available);
+            var context = entity.GetRecentContext(now) ?? EventContext.Create();
             // 外した後に書かれた状態は捨てる
             if (!entities.TryGetValue(entity.EntityId, out var current) || !ReferenceEquals(current, entity))
             {
@@ -215,10 +215,27 @@ public sealed class EntityManager
         }
 
         var now = timeProvider.GetUtcNow();
+        var failures = new List<Exception>();
         foreach (var entity in targets)
         {
+            cancel.ThrowIfCancellationRequested();
             entity.SetContext(call.Context, now);
-            await action(entity, cancel);
+            try
+            {
+                await action(entity, cancel);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                failures.Add(ex);
+            }
+        }
+        if (failures.Count == 1)
+        {
+            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+        }
+        if (failures.Count > 1)
+        {
+            throw new AggregateException("Entity operations failed.", failures);
         }
     }
 }

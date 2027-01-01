@@ -5,6 +5,8 @@
 
 ---
 
+アカウントのLastLoginAtは認証成功時にUTCで更新します。有効・無効を変更する管理画面は後続フェーズの対象です。
+
 ## 🎯 実現する機能
 
 | | 実現する機能 | 主な例 |
@@ -127,6 +129,8 @@ dotnet publish src/HomeManager.Host -c Release -r linux-arm64 --self-contained -
 1. 👤 ユーザー: `sudo useradd --system --home-dir /var/lib/homemanager --shell /usr/sbin/nologin homemanager`（ホームをデータフォルダーにすると、ASP.NET の鍵（Data Protection）もそこに入る）
 2. 🔐 秘密: `deploy/homemanager.env.example` を `/etc/homemanager/homemanager.env` にコピーし、初期パスワードを書き換える（**サービスを動かす前に置く**。無いと既定の `data/homemanager.db` と admin / admin で起動してしまう）
 3. 🐧 アプリ: 発行物を `/opt/homemanager` に置き、`deploy/homemanager.service` を `/etc/systemd/system/` にコピーして `systemctl enable --now homemanager`（DB のファイルは `/var/lib/homemanager/homemanager.db`。フォルダーは systemd が作る）
+systemdは`LogsDirectory`で`/var/log/homemanager`を作り、Fileログをそこへ出力します。Prometheusは配置用の環境変数で`http://localhost:9464`に限定します。別ホストから収集する場合は`homemanager.env`の`Prometheus__Uri`で接続先を指定し、ファイアウォールなどで収集元を制限してください。
+
 4. 🐳 MQTT の機器をつなぐときだけ: `deploy/` で `docker compose up -d`（Mosquitto）
 5. 💾 バックアップ: `/var/lib/homemanager` をコピーする（DB と鍵が入っている。動かしたままなら SQLite の `VACUUM INTO` で書き出す）
 

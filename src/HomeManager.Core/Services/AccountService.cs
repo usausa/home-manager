@@ -43,7 +43,14 @@ public sealed class AccountService : IAccountService
             return null;
         }
 
-        return passwordProvider.Match(password, account.Password) ? account : null;
+        if (!passwordProvider.Match(password, account.Password))
+        {
+            return null;
+        }
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        await accountAccessor.UpdateLastLoginAsync(account.Id, now, cancellationToken);
+        account.LastLoginAt = now;
+        return account;
     }
 
     public async ValueTask<AccountProfile?> FindProfileAsync(string name, CancellationToken cancellationToken = default)

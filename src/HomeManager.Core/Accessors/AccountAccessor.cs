@@ -17,4 +17,7 @@ public sealed partial class AccountAccessor
 
     [Execute]
     public partial ValueTask<int> UpdateProfileAsync(long id, string displayName, string preferences, DateTime updatedAt, int version, CancellationToken cancellationToken);
+
+    [Execute]
+    public partial ValueTask<int> UpdateLastLoginAsync(long id, DateTime lastLoginAt, CancellationToken cancellationToken);
 }

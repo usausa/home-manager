@@ -17,6 +17,9 @@ KillSignal=SIGINT
 User=homemanager
 # DB（SQLite）のファイルを置く /var/lib/homemanager を作る（所有者は User）
 StateDirectory=homemanager
+LogsDirectory=homemanager
+Environment=Serilog__WriteTo__0__Args__path=/var/log/homemanager/HomeManager.Host_.log
+Environment=Prometheus__Uri=http://localhost:9464
 # BLE（BlueZ）とシリアル（オムロンの環境センサー）を使うためのグループ（P2）
 SupplementaryGroups=bluetooth dialout
 Environment=ASPNETCORE_ENVIRONMENT=Production

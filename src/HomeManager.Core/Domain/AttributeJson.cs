@@ -21,7 +21,7 @@ public static class AttributeJson
     {
         null => null,
         JsonObject json => ToAttributes(json),
-        JsonArray array => array.Select(ToValue).ToArray(),
+        JsonArray array => ToArray(array),
         JsonValue value => value.GetValueKind() switch
         {
             JsonValueKind.String => value.GetValue<string>(),
@@ -33,4 +33,10 @@ public static class AttributeJson
         },
         _ => null
     };
+
+    private static object ToArray(JsonArray array)
+    {
+        var values = array.Select(ToValue).ToArray();
+        return values.All(static x => x is string) ? values.Cast<string>().ToArray() : values;
+    }
 }
